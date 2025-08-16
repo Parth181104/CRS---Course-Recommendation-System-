@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CRS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #ecf0f1;
+            --dark-bg: #2c3e50;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(44, 62, 80, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #fff !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #fff !important;
+            transform: translateY(-1px);
+        }
+        
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin-top: 2rem;
+        }
+        
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stats-icon {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .recommendation-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: rgba(255, 255, 255, 0.8);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, var(--success-color), #2ecc71);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        
+        .history-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-graduation-cap me-2"></i>CRS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('about') }}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('contact') }}">Contact</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('profile') }}">
+                            <i class="fas fa-user me-1"></i>Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="container py-5">
+        <div class="dashboard-container p-5">
+            <!-- Welcome Section -->
+            <div class="welcome-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-3">
+                            <i class="fas fa-user-circle me-3"></i>
+                            Welcome back, {{ session.full_name }}!
+                        </h2>
+                        <p class="mb-0">Track your career recommendations and manage your profile</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="{{ url_for('profile') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-edit me-2"></i>Update Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-5">
+                <div class="col-md-4 mb-4">
+                    <div class="stats-card text-center">
+                        <div class="stats-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>{{ recommendation_history|length if recommendation_history else 0 }}</h4>
+                        <p class="text-muted mb-0">Total Recommendations</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stats-card text-center">
+                        <div class="stats-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h4>{{ profile.created_at.split(' ')[0] if profile else 'Not Set' }}</h4>
+                        <p class="text-muted mb-0">Last Profile Update</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stats-card text-center">
+                        <div class="stats-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h4>{{ latest_recommendation.career_1 if latest_recommendation else 'N/A' }}</h4>
+                        <p class="text-muted mb-0">Top Recommendation</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Latest Recommendations -->
+                <div class="col-lg-8 mb-4">
+                    <div class="profile-card">
+                        <h3 class="text-primary mb-4">
+                            <i class="fas fa-star me-2"></i>
+                            Latest Recommendations
+                        </h3>
+                        
+                        {% if latest_recommendation %}
+                            <div class="recommendation-card p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0">
+                                        🥇 1. {{ latest_recommendation.career_1 }}
+                                    </h5>
+                                    <span class="badge bg-light text-dark fs-6">{{ "%.1f"|format(latest_recommendation.career_1_prob) }}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: {{ latest_recommendation.career_1_prob }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="recommendation-card p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0">
+                                        🥈 2. {{ latest_recommendation.career_2 }}
+                                    </h5>
+                                    <span class="badge bg-light text-dark fs-6">{{ "%.1f"|format(latest_recommendation.career_2_prob) }}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: {{ latest_recommendation.career_2_prob }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="recommendation-card p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0">
+                                        🥉 3. {{ latest_recommendation.career_3 }}
+                                    </h5>
+                                    <span class="badge bg-light text-dark fs-6">{{ "%.1f"|format(latest_recommendation.career_3_prob) }}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: {{ latest_recommendation.career_3_prob }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                                    <i class="fas fa-magic me-2"></i>Get New Recommendations
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">No recommendations yet</h5>
+                                <p class="text-muted">Complete your profile and get your first career recommendations!</p>
+                                <a href="{{ url_for('profile') }}" class="btn btn-primary">
+                                    <i class="fas fa-user-plus me-2"></i>Complete Profile
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Profile Summary -->
+                <div class="col-lg-4 mb-4">
+                    <div class="profile-card">
+                        <h3 class="text-primary mb-4">
+                            <i class="fas fa-user me-2"></i>
+                            Profile Summary
+                        </h3>
+                        
+                        {% if profile %}
+                            <div class="mb-3">
+                                <strong>Gender:</strong> {{ profile.gender|title }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Part-time Job:</strong> {{ "Yes" if profile.part_time_job else "No" }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Extracurricular Activities:</strong> {{ "Yes" if profile.extracurricular_activities else "No" }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Absence Days:</strong> {{ profile.absence_days }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Weekly Study Hours:</strong> {{ profile.weekly_self_study_hours }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Average Score:</strong> {{ "%.1f"|format((profile.math_score + profile.history_score + profile.physics_score + profile.chemistry_score + profile.biology_score + profile.english_score + profile.geography_score) / 7) }}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-user-plus fa-2x text-muted mb-3"></i>
+                                <p class="text-muted">No profile data available</p>
+                                <a href="{{ url_for('profile') }}" class="btn btn-success">
+                                    <i class="fas fa-plus me-2"></i>Create Profile
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Recommendation History -->
+                    {% if recommendation_history %}
+                        <div class="profile-card mt-4">
+                            <h4 class="text-primary mb-3">
+                                <i class="fas fa-history me-2"></i>
+                                Recent History
+                            </h4>
+                            {% for rec in recommendation_history[:3] %}
+                                <div class="history-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ rec.career_1 }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ rec.created_at.split(' ')[0] }}</small>
+                                        </div>
+                                        <span class="badge bg-primary">{{ "%.1f"|format(rec.career_1_prob) }}%</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRS - Course Recommendation System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #ecf0f1;
+            --dark-bg: #2c3e50;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(44, 62, 80, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #fff !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #fff !important;
+            transform: translateY(-1px);
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin-top: 2rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 3rem 0;
+            text-align: center;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, var(--success-color), #2ecc71);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(45deg, var(--warning-color), #e67e22);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: rgba(255, 255, 255, 0.8);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-graduation-cap me-2"></i>CRS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('about') }}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('contact') }}">Contact</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if session.user_id %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dashboard') }}">
+                                <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('profile') }}">
+                                <i class="fas fa-user me-1"></i>Profile
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('logout') }}">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('login') }}">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('register') }}">
+                                <i class="fas fa-user-plus me-1"></i>Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="container py-5">
+        <!-- Hero Section -->
+        <div class="hero-section mb-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-graduation-cap me-3"></i>
+                        CRS - Course Recommendation System
+                    </h1>
+                    <p class="lead mb-4">Get personalized career recommendations based on your academic performance and preferences</p>
+                    {% if not session.user_id %}
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{{ url_for('register') }}" class="btn btn-success btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Get Started
+                            </a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h4>AI-Powered Analysis</h4>
+                    <p>Advanced machine learning algorithms analyze your academic performance and preferences to provide accurate career recommendations.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Personalized Insights</h4>
+                    <p>Get detailed insights into your strengths and potential career paths based on your unique academic profile.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h4>Track Progress</h4>
+                    <p>Save your profiles and track your career recommendation history to see how your choices evolve over time.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form Section -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="main-container p-5">
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold text-primary mb-3">
+                            <i class="fas fa-magic me-3"></i>
+                            Get Your Career Recommendations
+                        </h2>
+                        <p class="text-muted">Fill in your details below to receive personalized career recommendations</p>
+                    </div>
+
+                    <!-- Model Status -->
+                    <div class="alert alert-info" id="modelStatus">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <span id="statusText">Checking model status...</span>
+                    </div>
+
+                    <!-- Train Model Button -->
+                    <div class="text-center mb-4">
+                        <button class="btn btn-warning btn-lg" onclick="trainModel()">
+                            <i class="fas fa-cog me-2"></i>
+                            Train/Retrain Model
+                        </button>
+                    </div>
+
+                    <form id="recommendationForm">
+                        <div class="row">
+                            <!-- Personal Information -->
+                            <div class="col-md-6 mb-4">
+                                <h4 class="text-primary mb-3">
+                                    <i class="fas fa-user me-2"></i>
+                                    Personal Information
+                                </h4>
+                                
+                                <div class="mb-3">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <select class="form-select" id="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="part_time_job" class="form-label">Part-time Job</label>
+                                    <select class="form-select" id="part_time_job" required>
+                                        <option value="">Select Option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="extracurricular_activities" class="form-label">Extracurricular Activities</label>
+                                    <select class="form-select" id="extracurricular_activities" required>
+                                        <option value="">Select Option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="absence_days" class="form-label">Absence Days (0-20)</label>
+                                    <input type="number" class="form-control" id="absence_days" min="0" max="20" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="weekly_self_study_hours" class="form-label">Weekly Self-Study Hours (1-20)</label>
+                                    <input type="number" class="form-control" id="weekly_self_study_hours" min="1" max="20" required>
+                                </div>
+                            </div>
+
+                            <!-- Academic Scores -->
+                            <div class="col-md-6 mb-4">
+                                <h4 class="text-primary mb-3">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Academic Scores (0-100)
+                                </h4>
+                                
+                                <div class="mb-3">
+                                    <label for="math_score" class="form-label">Mathematics Score</label>
+                                    <input type="number" class="form-control" id="math_score" min="0" max="100" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="history_score" class="form-label">History Score</label>
+                                    <input type="number" class="form-control" id="history_score" min="0" max="100" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="physics_score" class="form-label">Physics Score</label>
+                                    <input type="number" class="form-control" id="physics_score" min="0" max="100" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="chemistry_score" class="form-label">Chemistry Score</label>
+                                    <input type="number" class="form-control" id="chemistry_score" min="0" max="100" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="biology_score" class="form-label">Biology Score</label>
+                                    <input type="number" class="form-control" id="biology_score" min="0" max="100" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="english_score" class="form-label">English Score</label>
+                                    <input type="number" class="form-control" id="english_score" min="0" max="100" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="geography_score" class="form-label">Geography Score</label>
+                                    <input type="number" class="form-control" id="geography_score" min="0" max="100" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-magic me-2"></i>
+                                Get Recommendations
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Loading Spinner -->
+                    <div class="loading text-center mt-4" id="loading">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Analyzing your profile...</p>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div id="results" class="mt-5" style="display: none;">
+                        <h3 class="text-center text-primary mb-4">
+                            <i class="fas fa-star me-2"></i>
+                            Your Career Recommendations
+                        </h3>
+                        <div id="recommendationsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check model status on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkModelStatus();
+        });
+
+        function checkModelStatus() {
+            fetch('/health')
+                .then(response => response.json())
+                .then(data => {
+                    const statusText = document.getElementById('statusText');
+                    if (data.model_loaded) {
+                        statusText.textContent = 'Model is loaded and ready for recommendations!';
+                        document.getElementById('modelStatus').className = 'alert alert-success';
+                    } else {
+                        statusText.textContent = 'Model not loaded. Please train the model first.';
+                        document.getElementById('modelStatus').className = 'alert alert-warning';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking model status:', error);
+                    document.getElementById('statusText').textContent = 'Error checking model status';
+                    document.getElementById('modelStatus').className = 'alert alert-danger';
+                });
+        }
+
+        function trainModel() {
+            const button = event.target;
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Training...';
+            button.disabled = true;
+
+            fetch('/train', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Model trained successfully!');
+                    checkModelStatus();
+                } else {
+                    alert('Error training model: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error training model');
+            })
+            .finally(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            });
+        }
+
+        document.getElementById('recommendationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+
+            // Collect form data
+            const formData = {
+                gender: document.getElementById('gender').value,
+                part_time_job: document.getElementById('part_time_job').value === 'true',
+                absence_days: document.getElementById('absence_days').value,
+                extracurricular_activities: document.getElementById('extracurricular_activities').value === 'true',
+                weekly_self_study_hours: document.getElementById('weekly_self_study_hours').value,
+                math_score: document.getElementById('math_score').value,
+                history_score: document.getElementById('history_score').value,
+                physics_score: document.getElementById('physics_score').value,
+                chemistry_score: document.getElementById('chemistry_score').value,
+                biology_score: document.getElementById('biology_score').value,
+                english_score: document.getElementById('english_score').value,
+                geography_score: document.getElementById('geography_score').value
+            };
+
+            // Send request
+            fetch('/recommend', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.status === 'success') {
+                    displayRecommendations(data.recommendations);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                console.error('Error:', error);
+                alert('Error getting recommendations');
+            });
+        });
+
+        function displayRecommendations(recommendations) {
+            const resultsDiv = document.getElementById('results');
+            const recommendationsList = document.getElementById('recommendationsList');
+            
+            recommendationsList.innerHTML = '';
+            
+            recommendations.forEach((rec, index) => {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card p-4';
+                
+                const rank = index + 1;
+                const emoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🏅';
+                
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">
+                            ${emoji} ${rank}. ${rec[0]}
+                        </h5>
+                        <span class="badge bg-light text-dark fs-6">${rec[1]}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${rec[1]}%"></div>
+                    </div>
+                `;
+                
+                recommendationsList.appendChild(card);
+            });
+            
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
